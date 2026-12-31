@@ -9,7 +9,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-24T11:42:55.151971Z"
+exclude-newer = "2026-12-24T12:06:00.564311Z"
 exclude-newer-span = "P7D"
 
 [options.exclude-newer-package]
@@ -1296,7 +1296,7 @@ wheels = [
 
 [[package]]
 name = "ocr"
-version = "0.1.0"
+version = "0.2.0"
 source = { editable = "." }
 dependencies = [
     { name = "array-type" },
