@@ -1,0 +1,113 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ocr"
+version = "0.1.0"
+authors = [
+  { name = "Ryuto Yoshida" },
+]
+description = "Reads horizontal and vertical text in images with interchangeable detection and recognition models (PP-OCRv6, NDL)."
+readme = "README.md"
+requires-python = ">=3.12"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Typing :: Typed",
+]
+dependencies = [
+    "numpy>=2.2",
+    "omegaconf>=2.3",
+    "onnx>=1.17",
+    "opencv-contrib-python>=4.10",
+    "pillow>=10.1",
+    "torch>=2.5",
+    "torchvision>=0.20",
+    "transformers>=5.26,<6",
+    "array-type>=0.1.0",
+    "color>=0.4.0",
+    "dataclass-initializer>=0.2.0",
+    "dictconfig-handler>=0.3.1",
+    "file-downloader>=0.3.0",
+    "image-container>=0.5.1",
+    "image-drawing>=0.5.0",
+    "image-tools>=0.3.0",
+    "inference-engine[onnx]>=0.8.0",
+    "license-kit>=0.5.0",
+    "model-downloader>=0.6.0",
+    "model-loader[transformers]>=0.2.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/ry-yoshida-dev/OCR"
+"Bug Tracker" = "https://github.com/ry-yoshida-dev/OCR/issues"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "mypy>=1.13",
+    "basedpyright>=1.20",
+    "ruff>=0.8",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+ocr = ["py.typed", "config/**/*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = ["pretrained: downloads real model weights; run with --run-pretrained"]
+
+[tool.mypy]
+strict = true
+mypy_path = ["src"]
+files = ["src", "tests"]
+untyped_calls_exclude = ["transformers"]
+
+[tool.pyright]
+include = ["src", "tests"]
+typeCheckingMode = "strict"
+reportUnknownMemberType = false
+reportMissingTypeStubs = false
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "D", "ANN", "ISC001", "ISC002", "PGH003"]
+# Only public classes, methods and functions need docstrings, and multi-line ones are the local style.
+ignore = ["D100", "D104", "D105", "D107", "D200", "D205"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D100", "D101", "D102", "D103", "D104"]
+
+[tool.uv]
+exclude-newer = "7 days"
+exclude-newer-package = {array-type = false, array-utility = false, cartesian-axis-3d = false, color = false, dataclass-initializer = false, dictconfig-handler = false, file-downloader = false, file-handler = false, geometry = false, handedness-rotation = false, hugging-face-account = false, image-container = false, image-drawing = false, image-tools = false, inference-engine = false, license-kit = false, model-downloader = false, model-loader = false, rotation = false, units = false}
+
+[[tool.uv.index]]
+name = "ry-yoshida-dev"
+url = "https://ry-yoshida-dev.github.io/python-index/simple/"
+
+[tool.uv.sources]
+array-type = {index = "ry-yoshida-dev"}
+color = {index = "ry-yoshida-dev"}
+dataclass-initializer = {index = "ry-yoshida-dev"}
+dictconfig-handler = {index = "ry-yoshida-dev"}
+file-downloader = {index = "ry-yoshida-dev"}
+image-container = {index = "ry-yoshida-dev"}
+image-drawing = {index = "ry-yoshida-dev"}
+image-tools = {index = "ry-yoshida-dev"}
+inference-engine = {index = "ry-yoshida-dev"}
+license-kit = {index = "ry-yoshida-dev"}
+model-downloader = {index = "ry-yoshida-dev"}
+model-loader = {index = "ry-yoshida-dev"}

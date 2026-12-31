@@ -1,0 +1,122 @@
+reader:
+  detector:
+    backend: pp_ocr
+    parameters:
+      side_limit: shortest
+      limited_side: 736
+      maximum_side: 4000
+      pixel_threshold: 0.3
+      region_threshold: 0.6
+      expansion_ratio: 1.5
+      minimum_side: 3.0
+      maximum_regions: 1000
+    weights:
+      name: pp-ocrv6_small_det_safetensors
+      license: null
+      revision: null
+      is_pickle_allowed: false
+    execution:
+      device: auto
+      precision: float32
+      batch_size: 1
+      runtime: pytorch
+      onnx_runtime:
+        accelerator: auto
+        tensorrt:
+          is_fp16_enabled: false
+          is_bf16_enabled: false
+          engine_cache_directory: null
+          timing_cache_directory: null
+          max_workspace_bytes: null
+          builder_optimization_level: 3
+        cuda:
+          memory_limit_bytes: null
+          arena_extend_strategy: next_power_of_two
+          convolution_algorithm_search: exhaustive
+          is_tf32_enabled: true
+        coreml:
+          compute_units: all
+          model_format: ml_program
+          specialization_strategy: default
+          is_low_precision_gpu_accumulation_allowed: false
+          model_cache_directory: null
+          fixed_batch_size: null
+      triton_url: localhost:8000
+      triton_protocol: http
+  horizontal_recognizer:
+    backend: pp_ocr
+    parameters:
+      minimum_width: 320
+      maximum_width: 3200
+    weights:
+      name: pp-ocrv6_small_rec_safetensors
+      license: null
+      revision: null
+      is_pickle_allowed: false
+    execution:
+      device: auto
+      precision: float32
+      batch_size: 16
+      runtime: pytorch
+      onnx_runtime:
+        accelerator: auto
+        tensorrt:
+          is_fp16_enabled: false
+          is_bf16_enabled: false
+          engine_cache_directory: null
+          timing_cache_directory: null
+          max_workspace_bytes: null
+          builder_optimization_level: 3
+        cuda:
+          memory_limit_bytes: null
+          arena_extend_strategy: next_power_of_two
+          convolution_algorithm_search: exhaustive
+          is_tf32_enabled: true
+        coreml:
+          compute_units: all
+          model_format: ml_program
+          specialization_strategy: default
+          is_low_precision_gpu_accumulation_allowed: false
+          model_cache_directory: null
+          fixed_batch_size: null
+      triton_url: localhost:8000
+      triton_protocol: http
+  vertical_recognizer:
+    backend: ndl
+    parameters:
+      is_punctuation_spacing_removed: true
+    weights:
+      name: ndl-parseq-100
+      license: null
+      revision: null
+      is_pickle_allowed: false
+    execution:
+      device: auto
+      precision: float32
+      batch_size: 1
+      runtime: onnx
+      onnx_runtime:
+        accelerator: auto
+        tensorrt:
+          is_fp16_enabled: false
+          is_bf16_enabled: false
+          engine_cache_directory: null
+          timing_cache_directory: null
+          max_workspace_bytes: null
+          builder_optimization_level: 3
+        cuda:
+          memory_limit_bytes: null
+          arena_extend_strategy: next_power_of_two
+          convolution_algorithm_search: exhaustive
+          is_tf32_enabled: true
+        coreml:
+          compute_units: all
+          model_format: ml_program
+          specialization_strategy: default
+          is_low_precision_gpu_accumulation_allowed: false
+          model_cache_directory: null
+          fixed_batch_size: null
+      triton_url: localhost:8000
+      triton_protocol: http
+  minimum_vertical_aspect_ratio: 1.5
+  minimum_confidence: 0.5
