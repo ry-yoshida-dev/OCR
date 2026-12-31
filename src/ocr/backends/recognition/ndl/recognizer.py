@@ -11,10 +11,10 @@ from image_tools import ImageSize
 from inference_engine import ModelRuntime, RuntimeKind
 from model_downloader import DownloadedModel, ModelDownloader
 
+from ....recognition.recognizer import TextRecognizer
+from ....recognition.settings import TextRecognizerSettings
+from ....recognition.weights import TEXT_RECOGNITION_WEIGHTS
 from ....results import RecognizedTexts
-from ...recognizer import TextRecognizer
-from ...settings import TextRecognizerSettings
-from ...weights import TEXT_RECOGNITION_WEIGHTS
 from .character_set import CharacterSet
 from .input_size_reader import InputSizeReader
 from .parameters import NdlRecognizerParameters

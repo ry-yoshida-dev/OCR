@@ -7,9 +7,9 @@ from license_kit import License
 from model_downloader import WeightsSettings
 
 from ocr import TextRecognizerBackend, TextRecognizerSettings
-from ocr.recognition.backends.pp_ocr.parameters import PpOcrRecognizerParameters
-from ocr.recognition.backends.pp_ocr.recognizer import PpOcrRecognizer
-from ocr.recognition.backends.pp_ocr.text_decoder import TextDecoder
+from ocr.backends.recognition.pp_ocr.parameters import PpOcrRecognizerParameters
+from ocr.backends.recognition.pp_ocr.recognizer import PpOcrRecognizer
+from ocr.backends.recognition.pp_ocr.text_decoder import TextDecoder
 
 
 class TestTextDecoder:

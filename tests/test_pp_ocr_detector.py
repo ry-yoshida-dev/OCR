@@ -8,11 +8,11 @@ from license_kit import License
 from model_downloader import WeightsSettings
 
 from ocr import TextDetectorBackend, TextDetectorSettings
-from ocr.detection.backends.pp_ocr.detector import PpOcrDetector
-from ocr.detection.backends.pp_ocr.input_sizer import InputSizer
-from ocr.detection.backends.pp_ocr.parameters import PpOcrDetectorParameters
-from ocr.detection.backends.pp_ocr.region_extractor import RegionExtractor
-from ocr.detection.backends.pp_ocr.side_limit import SideLimit
+from ocr.backends.detection.pp_ocr.detector import PpOcrDetector
+from ocr.backends.detection.pp_ocr.input_sizer import InputSizer
+from ocr.backends.detection.pp_ocr.parameters import PpOcrDetectorParameters
+from ocr.backends.detection.pp_ocr.region_extractor import RegionExtractor
+from ocr.backends.detection.pp_ocr.side_limit import SideLimit
 
 
 class TestInputSizer:

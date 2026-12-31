@@ -4,13 +4,13 @@ from enum import StrEnum
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from .backends.ndl.recognizer import NdlRecognizer
-    from .backends.pp_ocr.recognizer import PpOcrRecognizer
+    from ..backends.recognition.ndl.recognizer import NdlRecognizer
+    from ..backends.recognition.pp_ocr.recognizer import PpOcrRecognizer
 
 
 class TextRecognizerBackend(StrEnum):
     """
-    Implementations ``TextRecognizerSettings`` chooses from, each with a folder of its own under ``backends``.
+    Implementations ``TextRecognizerSettings`` chooses from, each with a folder in ``backends/recognition``.
 
     Attributes
     ----------
@@ -35,10 +35,10 @@ class TextRecognizerBackend(StrEnum):
         """
         match self:
             case TextRecognizerBackend.PP_OCR:
-                from .backends.pp_ocr.recognizer import PpOcrRecognizer
+                from ..backends.recognition.pp_ocr.recognizer import PpOcrRecognizer
 
                 return PpOcrRecognizer
             case TextRecognizerBackend.NDL:
-                from .backends.ndl.recognizer import NdlRecognizer
+                from ..backends.recognition.ndl.recognizer import NdlRecognizer
 
                 return NdlRecognizer

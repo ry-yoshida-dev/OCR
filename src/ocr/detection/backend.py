@@ -4,12 +4,12 @@ from enum import StrEnum
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from .backends.pp_ocr.detector import PpOcrDetector
+    from ..backends.detection.pp_ocr.detector import PpOcrDetector
 
 
 class TextDetectorBackend(StrEnum):
     """
-    Implementations ``TextDetectorSettings`` chooses from, each with a folder of its own under ``backends``.
+    Implementations ``TextDetectorSettings`` chooses from, each with a folder in ``backends/detection``.
 
     Attributes
     ----------
@@ -31,6 +31,6 @@ class TextDetectorBackend(StrEnum):
         """
         match self:
             case TextDetectorBackend.PP_OCR:
-                from .backends.pp_ocr.detector import PpOcrDetector
+                from ..backends.detection.pp_ocr.detector import PpOcrDetector
 
                 return PpOcrDetector

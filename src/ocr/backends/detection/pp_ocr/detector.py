@@ -13,11 +13,11 @@ from inference_engine import ModelRuntime, RuntimeKind, TorchDevicePlacement, To
 from model_downloader import ModelDownloader, TransformersLocation
 from model_loader.transformers import TransformersLoader
 
-from ....networks import ScoreModule
+from ....detection.detector import TextDetector
+from ....detection.settings import TextDetectorSettings
+from ....detection.weights import TEXT_DETECTION_WEIGHTS
 from ....results import TextRegions
-from ...detector import TextDetector
-from ...settings import TextDetectorSettings
-from ...weights import TEXT_DETECTION_WEIGHTS
+from ...score_module import ScoreModule
 from .architecture import PpOcrDetectorArchitecture
 from .input_sizer import InputSizer
 from .parameters import PpOcrDetectorParameters

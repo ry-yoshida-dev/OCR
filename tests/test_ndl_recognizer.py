@@ -9,10 +9,10 @@ from license_kit import License
 from model_downloader import WeightsSettings
 
 from ocr import TextRecognizerBackend, TextRecognizerSettings
-from ocr.recognition.backends.ndl.character_set import CharacterSet
-from ocr.recognition.backends.ndl.parameters import NdlRecognizerParameters
-from ocr.recognition.backends.ndl.recognizer import NdlRecognizer
-from ocr.recognition.backends.ndl.spacing_cleaner import SpacingCleaner
+from ocr.backends.recognition.ndl.character_set import CharacterSet
+from ocr.backends.recognition.ndl.parameters import NdlRecognizerParameters
+from ocr.backends.recognition.ndl.recognizer import NdlRecognizer
+from ocr.backends.recognition.ndl.spacing_cleaner import SpacingCleaner
 
 
 class TestSpacingCleaner:
