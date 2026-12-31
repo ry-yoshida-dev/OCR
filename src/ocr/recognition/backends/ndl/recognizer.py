@@ -76,19 +76,19 @@ class NdlRecognizer(TextRecognizer):
         if settings.execution.runtime is not RuntimeKind.ONNX:
             raise ValueError(f"ndl runs in ONNX Runtime only. got runtime {settings.execution.runtime.value}")
         name: str = settings.weights.name
-        companions: tuple[str, ...] = (
+        additional_files: tuple[str, ...] = (
             () if name in TEXT_RECOGNITION_WEIGHTS else (str(Path(name).with_name("NDLmoji.yaml")),)
         )
         files: DownloadedModel = model_downloader.resolve(
-            TEXT_RECOGNITION_WEIGHTS, settings.weights, companions=companions
+            TEXT_RECOGNITION_WEIGHTS, settings.weights, additional_files=additional_files
         )
         return cls(
             settings=replace(settings, execution=replace(settings.execution, batch_size=1)),
             license=files.license,
             parameters=parameters,
-            model=settings.execution.open_model(files.path.parent, files.path.name),
-            input_size=InputSizeReader.read(files.path),
-            characters=CharacterSet.read(files.companion_paths[0]),
+            model=settings.execution.open_model(files.weights_path.parent, files.weights_path.name),
+            input_size=InputSizeReader.read(files.weights_path),
+            characters=CharacterSet.read(files.additional_file_paths[0]),
         )
 
     @override

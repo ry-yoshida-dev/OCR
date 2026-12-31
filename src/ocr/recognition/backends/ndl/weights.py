@@ -22,16 +22,18 @@ _CHARACTERS: RemoteFile = RemoteFile(
 def _weights(name: str, filename: str, sha256: str, size_bytes: int) -> ModelWeights:
     return ModelWeights(
         name=name,
-        file=RemoteFile(
-            filename=filename,
-            sources=(UrlSource(url=f"{_DIRECTORY}/model/{filename}"),),
-            sha256=sha256,
-            size_bytes=size_bytes,
+        files=(
+            RemoteFile(
+                filename=filename,
+                sources=(UrlSource(url=f"{_DIRECTORY}/model/{filename}"),),
+                sha256=sha256,
+                size_bytes=size_bytes,
+            ),
+            _CHARACTERS,
         ),
         weight_format=WeightFormat.ONNX,
         weights_license=License.CC_BY_4_0,
         origin=WorkOrigin(authors="National Diet Library, Japan", project_url="https://github.com/ndl-lab/ndlocr-lite"),
-        companions=(_CHARACTERS,),
     )
 
 
