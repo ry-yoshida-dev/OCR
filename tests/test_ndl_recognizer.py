@@ -1,3 +1,4 @@
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -67,3 +68,37 @@ class TestNdlRecognizer:
     def test_nothing_read(self) -> None:
         lines = self._recognizer([0, 1]).recognize_rgb_arrays([np.zeros((5, 9, 3), dtype=np.uint8)])
         assert (lines.texts, lines.confidences.tolist()) == (("",), [0.0])
+
+    def test_picture_is_bgr_from_minus_one_to_one(self) -> None:
+        runtime = FixedRuntime(lambda _: torch.zeros(1, 1, 4))
+        replace(self._recognizer([0]), model=runtime).recognize_rgb_arrays([np.full((5, 9, 3), (255, 0, 51), np.uint8)])
+        (values,) = runtime.inputs
+        assert values.shape == (1, 3, 8, 32)
+        assert values[0, :, 0, 0].tolist() == pytest.approx([-0.6, -1.0, 1.0])
+
+    def test_confidence_is_the_mean_probability_up_to_the_end(self) -> None:
+        # Of four classes, a lead of ln 9 and ln 3 gives the probabilities 9 / 12 and 3 / 6.
+        scores = torch.zeros(1, 4, 4)
+        scores[0, 0, 1] = np.log(9)
+        scores[0, 1, 2] = np.log(3)
+        scores[0, 2, 0] = 50
+        scores[0, 3, 3] = 50
+        recognizer = replace(self._recognizer([0]), model=FixedRuntime(lambda _: scores))
+        lines = recognizer.recognize_rgb_arrays([np.zeros((5, 9, 3), dtype=np.uint8)])
+        assert lines.texts == ("あい",)
+        assert lines.confidences == pytest.approx([0.625])
+
+    @pytest.mark.parametrize(("is_removed", "text"), [(True, "。あ"), (False, "。 あ")])
+    def test_punctuation_spacing(self, is_removed: bool, text: str) -> None:
+        recognizer = replace(
+            self._recognizer([1, 2, 3]),
+            characters=("。", " ", "あ"),
+            parameters=NdlRecognizerParameters(is_punctuation_spacing_removed=is_removed),
+        )
+        assert recognizer.recognize_rgb_arrays([np.zeros((5, 9, 3), dtype=np.uint8)]).texts == (text,)
+
+    def test_characters_must_match_the_model(self) -> None:
+        with pytest.raises(ValueError, match="3 characters but 2"):
+            replace(self._recognizer([0]), characters=("あ", "い")).recognize_rgb_arrays(
+                [np.zeros((5, 9, 3), dtype=np.uint8)]
+            )

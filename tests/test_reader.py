@@ -1,5 +1,5 @@
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from typing import override
 
 import numpy as np
@@ -56,6 +56,18 @@ class SizeRecognizer(TextRecognizer):
         return RecognizedTexts(texts=tuple(texts), confidences=np.full(len(texts), 0.9, dtype=np.float32))
 
 
+@dataclass(frozen=True, eq=False, kw_only=True)
+class RecordingRecognizer(TextRecognizer):
+    """Keeps the pictures it was given."""
+
+    pictures: list[UInt8Array] = field(default_factory=list[UInt8Array])
+
+    @override
+    def _recognize(self, pictures: Sequence[UInt8Array]) -> RecognizedTexts:
+        self.pictures.extend(pictures)
+        return RecognizedTexts(texts=("a",) * len(pictures), confidences=np.ones(len(pictures), dtype=np.float32))
+
+
 class TestTextReader:
     @staticmethod
     def _reader() -> TextReader:
@@ -81,6 +93,38 @@ class TestTextReader:
         assert len(second) == 0 and second.text == ""
         # The vertical line of 20 by 90 pixels was turned before it was read.
         assert third.text == "v90x20" and third[0].is_vertical
+
+    def test_vertical_lines_are_turned_counterclockwise(self) -> None:
+        reader: TextReader = self._reader()
+        recorder = RecordingRecognizer(settings=reader.settings.vertical_recognizer, license=License.MIT)
+        image: Image.Image = Image.new("RGB", (300, 100))
+        image.paste((255, 255, 255), (10, 0, 30, 20))
+        replace(reader, vertical_recognizer=recorder).read(image)
+        (picture,) = recorder.pictures
+        # The top of the line comes to the left.
+        assert picture.shape == (20, 90, 3)
+        assert picture[:, :18].min() == 255 and picture[:, 22:].max() == 0
+
+    @pytest.mark.parametrize(("aspect_ratio", "is_vertical"), [(4.5, True), (4.6, False)])
+    def test_vertical_from_the_aspect_ratio_on(self, aspect_ratio: float, is_vertical: bool) -> None:
+        reader: TextReader = self._reader()
+        settings: TextReaderSettings = replace(reader.settings, minimum_vertical_aspect_ratio=aspect_ratio)
+        (line,) = replace(reader, settings=settings).read(Image.new("RGB", (300, 100)))
+        assert line.is_vertical is is_vertical
+
+    @pytest.mark.parametrize(("minimum_confidence", "count"), [(0.89, 1), (0.91, 0)])
+    def test_unsure_lines_are_left_out(self, minimum_confidence: float, count: int) -> None:
+        reader: TextReader = self._reader()
+        settings: TextReaderSettings = replace(reader.settings, minimum_confidence=minimum_confidence)
+        assert len(replace(reader, settings=settings).read(Image.new("RGB", (300, 100)))) == count
+
+    def test_outline_runs_along_the_region(self) -> None:
+        image: Image.Image = Image.new("RGB", (300, 100), "white")
+        drawn: Image.Image = ReadingVisualizer().draw(image, self._reader().read(image))
+        # The style draws outlines in #0a7cff and leaves the inside as it is.
+        assert drawn.getpixel((30, 80)) == (0x0A, 0x7C, 0xFF)
+        assert drawn.getpixel((20, 80)) == (255, 255, 255)
+        assert drawn.getpixel((200, 80)) == (255, 255, 255)
 
     def test_drawing_changes_the_lines_only(self) -> None:
         image: Image.Image = Image.new("RGB", (100, 100), "white")

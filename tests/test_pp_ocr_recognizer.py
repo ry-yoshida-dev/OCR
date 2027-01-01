@@ -52,6 +52,11 @@ class TestPpOcrRecognizer:
         # The short line fills 20 columns; the rest is padding.
         assert runtime.inputs[0][0, 0, 0, 19] != 0 and not runtime.inputs[0][0, :, :, 20:].any()
 
+    def test_picture_is_bgr_from_minus_one_to_one(self) -> None:
+        runtime = FixedRuntime(lambda values: torch.zeros(len(values), 1, 4))
+        self._recognizer(runtime).recognize_rgb_arrays([np.full((48, 64, 3), (255, 0, 51), dtype=np.uint8)])
+        assert runtime.inputs[0][0, :, 0, 0].tolist() == pytest.approx([-0.6, -1.0, 1.0])
+
     def test_no_pictures(self) -> None:
         assert self._recognizer(FixedRuntime(lambda values: values)).recognize_rgb_arrays([]).texts == ()
 

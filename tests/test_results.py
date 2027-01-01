@@ -30,6 +30,20 @@ class TestTextRegions:
                 image_size=ImageSize(width=1, height=1),
             )
 
+    def test_every_region_has_a_confidence(self) -> None:
+        with pytest.raises(ValueError, match="confidences"):
+            TextRegions(
+                corners=np.zeros((2, 4, 2), dtype=np.float32),
+                confidences=np.ones(1, dtype=np.float32),
+                image_size=ImageSize(width=1, height=1),
+            )
+
+
+class TestRecognizedTexts:
+    def test_every_text_has_a_confidence(self) -> None:
+        with pytest.raises(ValueError, match="confidences"):
+            RecognizedTexts(texts=("a", "b"), confidences=np.ones(1, dtype=np.float32))
+
 
 class TestReadingResult:
     def test_lines_follow_a_selection(self) -> None:

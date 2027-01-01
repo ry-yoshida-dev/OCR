@@ -19,5 +19,15 @@ class TestReadingOrder:
         order = ReadingOrder.order(regions, np.array([True, True, False]))
         assert order.tolist()[0] == 1
 
+    def test_lines_less_than_half_a_line_apart_share_a_row(self) -> None:
+        for offset, order in ((9, [1, 0]), (10, [0, 1])):
+            regions = regions_of([(200, 0, 290, 20), (0, offset, 90, offset + 20)])
+            assert ReadingOrder.order(regions, np.zeros(2, dtype=np.bool_)).tolist() == order
+
+    def test_columns_less_than_half_a_line_apart_are_one(self) -> None:
+        for offset, order in ((9, [1, 0]), (10, [0, 1])):
+            regions = regions_of([(100, 200, 120, 300), (100 - offset, 0, 120 - offset, 180)])
+            assert ReadingOrder.order(regions, np.ones(2, dtype=np.bool_)).tolist() == order
+
     def test_no_lines(self) -> None:
         assert ReadingOrder.order(regions_of([]), np.empty(0, dtype=np.bool_)).tolist() == []

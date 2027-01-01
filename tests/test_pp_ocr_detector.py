@@ -1,3 +1,4 @@
+import cv2
 import numpy as np
 import pytest
 import torch
@@ -6,6 +7,7 @@ from image_tools import ImageSize
 from inference_engine import RuntimeSettings
 from license_kit import License
 from model_downloader import WeightsSettings
+from PIL import Image
 
 from ocr import TextDetectorBackend, TextDetectorSettings
 from ocr.backends.detection.pp_ocr.detector import PpOcrDetector
@@ -42,6 +44,46 @@ class TestRegionExtractor:
         right, bottom = regions.corners[0, 2]
         assert (left, right) == pytest.approx((2 * (20 - growth), 2 * (120 + growth)), abs=0.01)
         assert (top, bottom) == pytest.approx((2 * (40 - growth), 2 * (50 + growth)), abs=0.01)
+
+    def test_corners_follow_the_slant_of_the_text(self) -> None:
+        # A bar of 120 by 20 pixels around (100, 60), turned by 15 degrees so that it descends to the right.
+        along = np.array([np.cos(np.pi / 12), np.sin(np.pi / 12)])
+        across = np.array([-along[1], along[0]])
+        corners = np.array([100, 60]) + np.array([[-60, -10], [60, -10], [60, 10], [-60, 10]]) @ np.stack(
+            [along, across]
+        )
+        scores = np.zeros((120, 200), dtype=np.uint8)
+        cv2.fillPoly(scores, [np.round(corners).astype(np.int32)], (1,))
+        regions = RegionExtractor(parameters=PpOcrDetectorParameters()).extract(
+            scores.astype(np.float32), ImageSize(200, 120)
+        )
+        # Every side moves outwards by half of 120 * 20 * 1.5 / 140.
+        half: float = 3600 / 140 / 2
+        grown = np.array([100, 60]) + np.array(
+            [[-60 - half, -10 - half], [60 + half, -10 - half], [60 + half, 10 + half], [-60 - half, 10 + half]]
+        ) @ np.stack([along, across])
+        assert len(regions) == 1
+        np.testing.assert_allclose(regions.corners[0], grown, atol=2.0)
+
+    def test_surest_region_comes_first(self) -> None:
+        scores = np.zeros((100, 200), dtype=np.float32)
+        scores[10:20, 10:60] = 0.7
+        scores[40:50, 10:60] = 0.9
+        scores[70:80, 10:60] = 0.8
+        parameters = PpOcrDetectorParameters()
+        regions = RegionExtractor(parameters=parameters).extract(scores, ImageSize(200, 100))
+        assert regions.confidences == pytest.approx([0.9, 0.8, 0.7])
+        assert regions.centers[:, 1] == pytest.approx([44.5, 74.5, 14.5], abs=0.01)
+        one_only = RegionExtractor(parameters=PpOcrDetectorParameters(maximum_regions=1))
+        assert len(one_only.extract(scores, ImageSize(200, 100))) == 1
+
+    def test_shortest_side_that_is_kept(self) -> None:
+        scores = np.zeros((100, 200), dtype=np.float32)
+        # Rows 50 to 53 lie 3 pixels apart.
+        scores[50:54, 10:60] = 0.9
+        for minimum_side, count in ((3.0, 1), (3.5, 0)):
+            extractor = RegionExtractor(parameters=PpOcrDetectorParameters(minimum_side=minimum_side))
+            assert len(extractor.extract(scores, ImageSize(200, 100))) == count
 
     def test_weak_and_small_cores_are_left_out(self) -> None:
         scores = np.zeros((100, 200), dtype=np.float32)
@@ -89,6 +131,19 @@ class TestPpOcrDetector:
         assert runtime.inputs[0][0, :, 0, 0].tolist() == pytest.approx(
             [-0.485 / 0.229, -0.456 / 0.224, (1 - 0.406) / 0.225], abs=1e-5
         )
+
+    def test_one_image(self) -> None:
+        detector = PpOcrDetector(
+            settings=TextDetectorSettings(backend=TextDetectorBackend.PP_OCR, weights=WeightsSettings(name="x")),
+            license=License.MIT,
+            parameters=PpOcrDetectorParameters(limited_side=64),
+            model=FixedRuntime(lambda values: (values.mean(1, keepdim=True) > 0).float()),
+        )
+        image: Image.Image = Image.new("RGB", (128, 64))
+        image.paste((255, 255, 255), (20, 20, 100, 40))
+        regions = detector.detect(image)
+        assert regions.image_size == ImageSize(width=128, height=64)
+        assert regions.centers[0] == pytest.approx([59.5, 29.5], abs=0.1)
 
     def test_no_images(self) -> None:
         detector = PpOcrDetector(
