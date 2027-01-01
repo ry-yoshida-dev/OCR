@@ -22,10 +22,11 @@ class TestTextRegions:
         assert regions.widths.shape == (0,)
         assert regions.centers.shape == (0, 2)
 
-    def test_wrong_shape(self) -> None:
+    @pytest.mark.parametrize("shape", [(1, 4), (1, 4, 3), (1, 3, 2)])
+    def test_wrong_shape(self, shape: tuple[int, ...]) -> None:
         with pytest.raises(ValueError, match="corners"):
             TextRegions(
-                corners=np.zeros((1, 4), dtype=np.float32),
+                corners=np.zeros(shape, dtype=np.float32),
                 confidences=np.ones(1, dtype=np.float32),
                 image_size=ImageSize(width=1, height=1),
             )

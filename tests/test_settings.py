@@ -63,6 +63,7 @@ class TestTextReaderSettings:
         )
 
     def test_aspect_ratio_must_be_positive(self) -> None:
+        assert self._settings(aspect_ratio=0.5).minimum_vertical_aspect_ratio == 0.5
         with pytest.raises(ValueError, match="aspect_ratio"):
             self._settings(aspect_ratio=0.0)
 

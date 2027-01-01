@@ -65,6 +65,17 @@ class TestRegionExtractor:
         assert len(regions) == 1
         np.testing.assert_allclose(regions.corners[0], grown, atol=2.0)
 
+    def test_slanted_text_cut_by_the_border(self) -> None:
+        # The rectangle around a bar that leaves the image at the right sticks out of it.
+        scores = np.zeros((120, 200), dtype=np.uint8)
+        cv2.fillPoly(scores, [np.array([[120, 40], [260, 80], [255, 98], [115, 58]], dtype=np.int32)], (1,))
+        regions = RegionExtractor(parameters=PpOcrDetectorParameters()).extract(
+            scores.astype(np.float32), ImageSize(200, 120)
+        )
+        assert len(regions) == 1
+        assert regions.confidences[0] > 0.8
+        assert regions.corners[..., 0].max() == 200.0
+
     def test_surest_region_comes_first(self) -> None:
         scores = np.zeros((100, 200), dtype=np.float32)
         scores[10:20, 10:60] = 0.7
