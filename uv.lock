@@ -9,7 +9,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-24T12:06:00.564311Z"
+exclude-newer = "2026-12-25T07:02:42.267513Z"
 exclude-newer-span = "P7D"
 
 [options.exclude-newer-package]
@@ -79,15 +79,15 @@ wheels = [
 
 [[package]]
 name = "array-utility"
-version = "0.2.0"
+version = "0.3.0"
 source = { registry = "https://ry-yoshida-dev.github.io/python-index/simple/" }
 dependencies = [
     { name = "array-type" },
     { name = "numpy" },
 ]
-sdist = { url = "https://github.com/ry-yoshida-dev/ArrayUtility/releases/download/v0.2.0/array_utility-0.2.0.tar.gz", hash = "sha256:d2b6f7485d7815b77dcc2817d7d136a08ba2ad5fdf60aa8b5bf81f45bf8182dd" }
+sdist = { url = "https://github.com/ry-yoshida-dev/ArrayUtility/releases/download/v0.3.0/array_utility-0.3.0.tar.gz", hash = "sha256:065da1fa63c8f3cb297bf022fd788740bffc138bcb3585e6e696ee651a864257" }
 wheels = [
-    { url = "https://github.com/ry-yoshida-dev/ArrayUtility/releases/download/v0.2.0/array_utility-0.2.0-py3-none-any.whl", hash = "sha256:abe3e8f127a8e5885fa128e10a3fb22a7a900fbbebafbc2af12ce1506e0a1eca" },
+    { url = "https://github.com/ry-yoshida-dev/ArrayUtility/releases/download/v0.3.0/array_utility-0.3.0-py3-none-any.whl", hash = "sha256:bbadfba7a810402ff0a49cf2d35795bf395c9b834d37b747e05b049a344e5dcd" },
 ]
 
 [[package]]
@@ -526,7 +526,7 @@ wheels = [
 
 [[package]]
 name = "image-tools"
-version = "0.3.0"
+version = "0.4.0"
 source = { registry = "https://ry-yoshida-dev.github.io/python-index/simple/" }
 dependencies = [
     { name = "array-type" },
@@ -537,9 +537,9 @@ dependencies = [
     { name = "pillow" },
     { name = "torch" },
 ]
-sdist = { url = "https://github.com/ry-yoshida-dev/ImageTools/releases/download/v0.3.0/image_tools-0.3.0.tar.gz", hash = "sha256:feb2846013aa306163f77e6009d6116a1d04205f32b934c3c038e8dd0c98c7e5" }
+sdist = { url = "https://github.com/ry-yoshida-dev/ImageTools/releases/download/v0.4.0/image_tools-0.4.0.tar.gz", hash = "sha256:eb6fc080e2e20b3d8448f76ba9224c9c0ab3adaf1ef20216e80dc374820f357e" }
 wheels = [
-    { url = "https://github.com/ry-yoshida-dev/ImageTools/releases/download/v0.3.0/image_tools-0.3.0-py3-none-any.whl", hash = "sha256:1f88090dd2912155534d7f655a68691a7945ca65d4185f30f4bfbdf8938a7dab" },
+    { url = "https://github.com/ry-yoshida-dev/ImageTools/releases/download/v0.4.0/image_tools-0.4.0-py3-none-any.whl", hash = "sha256:7ed13e754dab056366e2ed287ab96787eaff4d5b9eff133d7030f97ad23432cb" },
 ]
 
 [[package]]
