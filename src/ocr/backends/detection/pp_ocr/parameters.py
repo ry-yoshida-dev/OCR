@@ -18,7 +18,7 @@ class PpOcrDetectorParameters:
     maximum_side : int
         Longest side of the model input, whatever ``side_limit``; a smaller one saves memory on elongated images.
     pixel_threshold : float
-        Lowest score of a pixel of text, in ``[0, 1]``.
+        Score above which a pixel counts as text, in ``[0, 1]``.
     region_threshold : float
         Lowest mean score of the pixels of a region, in ``[0, 1]``.
     expansion_ratio : float
